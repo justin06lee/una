@@ -15,8 +15,8 @@ tauri-plugin-single-instance = "2.4.3"
 tokio = { version = "1.53.1", features = ["rt", "rt-multi-thread", "sync", "time", "macros"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
-una-core = { version = "0.1.0", path = "../../../crates/una-core" }
-una-platform = { version = "0.1.0", path = "../../../crates/una-platform" }
+una-core = { version = "0.2.0", path = "../../../crates/una-core" }
+una-platform = { version = "0.2.0", path = "../../../crates/una-platform" }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 tauri-plugin-dialog = "~2.7.3"
