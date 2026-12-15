@@ -5,14 +5,17 @@
 # DIR holds the stapled Una.app and the .zip/.dmg from sign.sh. Needs
 # tauri-cli and the updater key in TAURI_SIGNING_PRIVATE_KEY (with
 # TAURI_SIGNING_PRIVATE_KEY_PASSWORD if it has one) — never on the command
-# line. URL_BASE overrides where latest.json says the tarball is (for tests).
+# line. URL_BASE overrides where latest.json says the tarball is.
 set -euo pipefail
 dir=$1 tag=$2 notes=${3:-"See https://github.com/justin06lee/una/releases/tag/$2"}
 : "${TAURI_SIGNING_PRIVATE_KEY:?the updater key goes in TAURI_SIGNING_PRIVATE_KEY}"
 export TAURI_SIGNING_PRIVATE_KEY_PASSWORD=${TAURI_SIGNING_PRIVATE_KEY_PASSWORD-}
 cd "$dir"
 version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Una.app/Contents/Info.plist)
-[ "v$version" = "$tag" ] || { echo "Una.app is $version, the tag is $tag" >&2; exit 1; }
+case $tag in # v<version>, or v<version>-<suffix> for a test pre-release
+"v$version" | "v$version"-*) ;;
+*) echo "Una.app is $version, the tag is $tag" >&2; exit 1 ;;
+esac
 xcrun stapler validate Una.app
 url_base=${URL_BASE:-https://github.com/justin06lee/una/releases/download/$tag}
 

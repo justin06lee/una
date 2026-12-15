@@ -59,17 +59,26 @@ app and the dmg.
 
 ## Testing an update
 
-On a Mac, with release N unpacked in a temp folder and a signed N+1 served
-locally (build it with `--config '{"version":"<N+1>"}'`, sign it, and run
-`manifest.sh` with `URL_BASE=http://127.0.0.1:8765`):
+The updater only fetches over https, so test against a throwaway GitHub
+pre-release (GitHub's "latest" ignores pre-releases, so nobody else sees it):
 
-```sh
-UNA_UPDATE_ENDPOINT=http://127.0.0.1:8765/latest.json \
-  /tmp/t/Una.app/Contents/MacOS/una-desktop --install-update
-```
+1. Build N+1 from the same commit with
+   `cargo tauri build --target universal-apple-darwin --bundles app --config '{"version":"<N+1>"}'`,
+   sign it with `sign.sh`, and run `manifest.sh <folder> v<N+1>-test` on it.
+2. `gh release create v<N+1>-test --prerelease` with `Una.app.tar.gz`, its
+   `.sig` and `latest.json`.
+3. On a Mac, with release N unpacked in a temp folder:
 
-Una should log `update available`, swap `/tmp/t/Una.app` for N+1 and
-relaunch it. A tampered tarball or `.sig` must be refused.
+   ```sh
+   UNA_UPDATE_ENDPOINT=https://github.com/justin06lee/una/releases/download/v<N+1>-test/latest.json \
+     /tmp/t/Una.app/Contents/MacOS/una-desktop --install-update
+   ```
+
+   Una should log `update available`, swap `/tmp/t/Una.app` for N+1 and
+   relaunch it; `spctl -a -vv /tmp/t/Una.app` still says
+   `Notarized Developer ID`. A manifest whose signature doesn't match the
+   tarball must be refused.
+4. Delete the pre-release and its tag.
 
 ## Permissions when the signature changes
 
