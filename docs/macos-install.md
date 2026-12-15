@@ -43,10 +43,24 @@ cargo build --release -p una-cli
 # → target/release/una  (toggle / start / stop / cancel)
 ```
 
-## Gatekeeper
+## Install a release
 
-The app is not notarized, so the first launch of a downloaded or copied
-bundle is blocked with "Una is damaged or can't be opened":
+[GitHub Releases](https://github.com/justin06lee/una/releases) carry a
+universal (Apple Silicon + Intel) `Una.app`, signed with a Developer ID and
+notarized by Apple, as a `.dmg` and a `.zip`. Open the `.dmg` and drag Una to
+Applications; it opens without any Gatekeeper prompt.
+
+Released builds update themselves: a few seconds after launch, and from the
+tray's **Check for Updates…**, Una looks at the latest release and offers to
+install it and restart. Updates are signed with una's updater key and are
+refused if the signature doesn't match. Because every release is signed by
+the same Developer ID, the microphone and Accessibility grants survive
+updates. How releases are made: [releasing.md](releasing.md).
+
+## Gatekeeper (builds you copy around)
+
+Your own builds are ad-hoc signed, not notarized, so a copied or downloaded
+one is blocked with "Una is damaged or can't be opened":
 
 - Right-click (Control-click) `Una.app` → **Open** → **Open**. This only
   needs to be done once.
@@ -57,7 +71,9 @@ bundle is blocked with "Una is damaged or can't be opened":
   ```
 
 Bundles you built yourself with `cargo tauri build` on the same machine are
-not quarantined and open normally.
+not quarantined and open normally. A self-built release build checks for
+updates too; accepting one swaps it for the signed release, after which the
+permission grants have to be given once more (the signature changed).
 
 ## Permissions walkthrough
 
