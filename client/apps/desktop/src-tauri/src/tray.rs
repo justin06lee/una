@@ -16,6 +16,8 @@ const ID_REVIEW: &str = "review";
 const ID_SETTINGS: &str = "settings";
 const ID_HISTORY: &str = "history";
 const ID_LAUNCH: &str = "launch-at-login";
+#[cfg(target_os = "macos")]
+const ID_UPDATE: &str = "check-for-updates";
 const ID_QUIT: &str = "quit";
 
 pub fn setup(app: &AppHandle) -> tauri::Result<()> {
@@ -46,7 +48,16 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
         .item(&PredefinedMenuItem::separator(app)?)
         .item(&settings)
         .item(&history)
-        .item(&launch)
+        .item(&launch);
+    #[cfg(target_os = "macos")]
+    let menu = menu.item(&MenuItem::with_id(
+        app,
+        ID_UPDATE,
+        "Check for Updates…",
+        true,
+        None::<&str>,
+    )?);
+    let menu = menu
         .item(&PredefinedMenuItem::separator(app)?)
         .item(&quit)
         .build()?;
@@ -113,6 +124,8 @@ fn on_menu_event(app: &AppHandle, id: &str) {
                 Err(e) => tracing::warn!("could not toggle launch-at-login: {e}"),
             }
         }
+        #[cfg(target_os = "macos")]
+        ID_UPDATE => crate::updater::check_from_menu(app),
         ID_QUIT => app.exit(0),
         other => tracing::debug!("unhandled tray menu item: {other}"),
     }

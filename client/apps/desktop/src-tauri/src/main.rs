@@ -11,6 +11,8 @@ mod history;
 mod hotkey;
 mod sounds;
 mod tray;
+#[cfg(target_os = "macos")]
+mod updater;
 mod windows;
 
 use std::sync::{Arc, Mutex, OnceLock, RwLock};
@@ -95,7 +97,16 @@ fn main() {
     let mode = HotkeyMode::parse(&config.hotkey.mode);
     let config = Arc::new(RwLock::new(config));
 
-    tauri::Builder::default()
+    #[cfg(target_os = "macos")]
+    let install_update = std::env::args().any(|a| a == updater::INSTALL_FLAG);
+
+    let builder = tauri::Builder::default();
+    // Self-update (macOS): tauri-plugin-updater, plus dialogs to ask first.
+    #[cfg(target_os = "macos")]
+    let builder = builder
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_dialog::init());
+    builder
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             // A second launch just brings up the main window.
             history::open(app);
@@ -238,6 +249,9 @@ fn main() {
             if !launched_at_login {
                 history::open(&handle);
             }
+
+            #[cfg(target_os = "macos")]
+            updater::check_at_launch(&handle, install_update);
 
             // Ask for mic access on first run so the first dictation doesn't
             // stall on the permission dialog.

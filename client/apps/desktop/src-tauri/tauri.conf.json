@@ -18,6 +18,7 @@
   },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": false,
     "targets": ["dmg", "deb", "appimage"],
     "category": "Productivity",
     "shortDescription": "Self-hosted dictation",
@@ -42,6 +43,14 @@
           "libasound2"
         ]
       }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEUyRTU2QjAxQTI0MDJCMjQKUldRa0swQ2lBV3ZsNHZwNCtnMzhSRVh4eDRGZ0E3UzJqa1h2clI5NjFGRWUvNVlTR29HTE1JNzMK",
+      "endpoints": [
+        "https://github.com/justin06lee/una/releases/latest/download/latest.json"
+      ]
     }
   }
 }

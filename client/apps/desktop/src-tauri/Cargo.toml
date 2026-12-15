@@ -18,5 +18,9 @@ tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 una-core = { version = "0.1.0", path = "../../../crates/una-core" }
 una-platform = { version = "0.1.0", path = "../../../crates/una-platform" }
 
+[target.'cfg(target_os = "macos")'.dependencies]
+tauri-plugin-dialog = "~2.7.3"
+tauri-plugin-updater = "~2.12.0"
+
 [build-dependencies]
 tauri-build = { version = "2.6.3", features = [] }
