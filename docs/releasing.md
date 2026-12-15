@@ -71,11 +71,12 @@ pre-release (GitHub's "latest" ignores pre-releases, so nobody else sees it):
 
    ```sh
    UNA_UPDATE_ENDPOINT=https://github.com/justin06lee/una/releases/download/v<N+1>-test/latest.json \
-     /tmp/t/Una.app/Contents/MacOS/una-desktop --install-update
+     /private/tmp/t/Una.app/Contents/MacOS/una-desktop --autostart --install-update
    ```
 
-   Una should log `update available`, swap `/tmp/t/Una.app` for N+1 and
-   relaunch it; `spctl -a -vv /tmp/t/Una.app` still says
+   (`/private/tmp`, not `/tmp`: tauri won't update an app whose path goes
+   through a symlink.) Una should log `update available`, swap the app for
+   N+1 and relaunch it; `spctl -a -vv /private/tmp/t/Una.app` still says
    `Notarized Developer ID`. A manifest whose signature doesn't match the
    tarball must be refused.
 4. Delete the pre-release and its tag.
